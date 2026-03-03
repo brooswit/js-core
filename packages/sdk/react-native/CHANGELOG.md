@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+* The provider now removes its `change` listener on unmount (via cleanup from `setupListeners`) and is explicitly documented and tested not to call `close()` on the client on unmount. This matches behavior of the React Universal and classic React SDKs when using an initialized client (parity).
+
 ## [10.14.0](https://github.com/launchdarkly/js-core/compare/react-native-client-sdk-v10.13.1...react-native-client-sdk-v10.14.0) (2026-02-25)
 
 

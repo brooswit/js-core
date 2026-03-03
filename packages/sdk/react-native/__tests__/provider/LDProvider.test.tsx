@@ -47,12 +47,25 @@ describe('LDProvider', () => {
     );
     mockSetupListeners.mockImplementation((client: ReactNativeLDClient, setState: any) => {
       setState({ client });
+      return jest.fn();
     });
     ldc = new ReactNativeLDClient('mobile-key', AutoEnvAttributes.Enabled);
   });
 
   afterEach(() => {
     jest.resetAllMocks();
+  });
+
+  test('does not call close on client when provider unmounts', () => {
+    const closeSpy = jest.fn();
+    (ldc as any).close = closeSpy;
+    const { unmount } = render(
+      <LDProvider client={ldc}>
+        <TestApp />
+      </LDProvider>,
+    );
+    unmount();
+    expect(closeSpy).not.toHaveBeenCalled();
   });
 
   test('client is correctly set', () => {
