@@ -1,5 +1,5 @@
 {
-  "name": "@internal/react-sdk-contract-tests",
+  "name": "@launchdarkly/react-sdk-contract-tests",
   "version": "0.0.0",
   "private": true,
   "packageManager": "yarn@3.4.1",
@@ -9,9 +9,11 @@
     "dev": "next dev -p 8002",
     "build": "next build",
     "start:entity": "next start -p 8002",
+    "start:browser": "node open-browser.mjs http://localhost:8002",
     "prettier": "prettier --write '**/*.@(js|ts|tsx|json|css)' --ignore-path ../../../../.prettierignore"
   },
   "dependencies": {
+    "@launchdarkly/react-sdk": "workspace:^",
     "next": "16.1.4",
     "react": "19.2.3",
     "react-dom": "19.2.3"

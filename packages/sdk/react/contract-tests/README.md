@@ -39,6 +39,8 @@ yarn install
 # Build contract tests and browser contract test (dependency)
 yarn workspaces foreach -pR --topological-dev --from 'browser-contract-test-adapter' run build
 yarn workspaces foreach -pR --topological-dev --from '@launchdarkly/react-sdk-contract-tests' run build
+
+yarn workspace @launchdarkly/react-sdk-contract-tests playwright install
 ```
 
 From the repository root
