@@ -40,12 +40,18 @@ async function main() {
   const aiClient = initAi(ldClient);
 
   try {
-    // Example using the chat functionality which automates the judge evaluation
-    const defaultValue = {
-      enabled: false,
-    };
-
-    const chat = await aiClient.createChat(aiConfigKey, context, defaultValue, {
+    // Example using the chat functionality which automates the judge evaluation.
+    //
+    // Pass a defaultValue for improved resiliency when the flag is unavailable or LaunchDarkly is unreachable; omit for a disabled default.
+    // Example:
+    //   const defaultValue = {
+    //     enabled: true,
+    //     model: { name: 'gpt-4' },
+    //     provider: { name: 'openai' },
+    //     messages: [...]
+    //   };
+    //   const chat = await aiClient.createChat(aiConfigKey, context, defaultValue, { companyName: 'LaunchDarkly' });
+    const chat = await aiClient.createChat(aiConfigKey, context, undefined, {
       companyName: 'LaunchDarkly',
     });
 
@@ -66,9 +72,20 @@ async function main() {
     const evalResults = await chatResponse.evaluations;
     console.log('Judge results:', JSON.stringify(evalResults, null, 2));
 
-    // Example of using the judge functionality with direct input and output
-    // Get AI judge configuration from LaunchDarkly
-    const judge = await aiClient.createJudge(judgeKey, context, { enabled: false });
+    // Example of using the judge functionality with direct input and output.
+    // Get AI judge configuration from LaunchDarkly.
+    //
+    // Pass a defaultValue for improved resiliency when the flag is unavailable or LaunchDarkly is unreachable; omit for a disabled default.
+    // Example:
+    //   const defaultValue = {
+    //     enabled: true,
+    //     model: { name: 'gpt-4' },
+    //     provider: { name: 'openai' },
+    //     evaluationMetricKey: '$ld:ai:judge:relevance',
+    //     messages: [...]
+    //   };
+    //   const judge = await aiClient.createJudge(judgeKey, context, defaultValue);
+    const judge = await aiClient.createJudge(judgeKey, context);
 
     if (!judge) {
       console.log('*** AI judge configuration is not enabled');
