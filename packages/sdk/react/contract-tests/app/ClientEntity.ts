@@ -158,7 +158,11 @@ export async function doCommand(client: LDReactClient, params: CommandParams): P
       if (!customEventParams) {
         throw malformedCommand;
       }
-      client.track(customEventParams.eventKey, customEventParams.data, customEventParams.metricValue);
+      client.track(
+        customEventParams.eventKey,
+        customEventParams.data,
+        customEventParams.metricValue,
+      );
       return undefined;
     }
 

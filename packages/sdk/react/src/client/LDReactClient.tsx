@@ -6,6 +6,7 @@ import {
   LDEvaluationReason,
   type LDFlagValue,
   LDStartOptions,
+  LDWaitForInitializationResult,
 } from '@launchdarkly/js-client-sdk';
 
 import { InitializedState, LDReactClient } from './LDClient';
@@ -57,6 +58,7 @@ function createNoopReactClient(): LDReactClient {
     off: () => {},
     on: () => {},
     onContextChange: () => () => {},
+    onInitializationStatusChange: () => () => {},
     setStreaming: () => {},
     start: () =>
       Promise.resolve({
@@ -115,6 +117,8 @@ export function createClient(
   const baseClient = createBaseClient(clientSideID, context, options);
   let initializationState: InitializedState = 'unknown';
   const subscribers = new Set<(context: LDContextStrict) => void>();
+  const initStatusSubscribers = new Set<(result: LDWaitForInitializationResult) => void>();
+  let lastInitResult: LDWaitForInitializationResult | undefined;
 
   return {
     ...baseClient,
@@ -122,6 +126,8 @@ export function createClient(
       initializationState = 'initializing';
       return baseClient.start(startOptions).then((result) => {
         initializationState = result.status;
+        lastInitResult = result;
+        initStatusSubscribers.forEach((cb) => cb(result));
         return result;
       });
     },
@@ -140,6 +146,15 @@ export function createClient(
       subscribers.add(callback);
       return () => {
         subscribers.delete(callback);
+      };
+    },
+    onInitializationStatusChange: (callback: (result: LDWaitForInitializationResult) => void) => {
+      if (lastInitResult) {
+        callback(lastInitResult);
+      }
+      initStatusSubscribers.add(callback);
+      return () => {
+        initStatusSubscribers.delete(callback);
       };
     },
   };

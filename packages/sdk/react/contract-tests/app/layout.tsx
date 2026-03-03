@@ -2,11 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
-import {
-  LDReactClient,
-  createClient,
-  createLDReactProvider,
-} from '@launchdarkly/react-sdk';
+import { createClient, createLDReactProvider, LDReactClient } from '@launchdarkly/react-sdk';
 
 import { ClientInner, CommandHandler, makeSdkConfig } from './ClientEntity';
 import { CreateInstanceParams } from './ConfigParams';
@@ -32,9 +28,11 @@ export default function App({ children }: { children: React.ReactNode }) {
       async (params: CreateInstanceParams) => {
         const id = String(clientCounterRef.current++);
         const sdkConfig = makeSdkConfig(params.configuration, params.tag);
-        const initialContext =
-          params.configuration.clientSide?.initialContext ||
-          params.configuration.clientSide?.initialUser || { kind: 'user', key: 'key-not-specified' };
+        const initialContext = params.configuration.clientSide?.initialContext ||
+          params.configuration.clientSide?.initialUser || {
+            kind: 'user',
+            key: 'key-not-specified',
+          };
 
         const client = createClient(
           params.configuration.credential || 'unknown-env-id',

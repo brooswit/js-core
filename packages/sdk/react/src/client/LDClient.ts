@@ -34,6 +34,18 @@ export interface LDReactClient extends LDClient {
    * @returns An unsubscribe function. Call it to stop receiving notifications.
    */
   onContextChange(callback: (context: LDContextStrict) => void): () => void;
+
+  /**
+   * Subscribes to initialization status changes triggered by `start()`. The callback is
+   * invoked once `start()` resolves. If `start()` has already resolved when this is called,
+   * the callback is invoked immediately with the last result.
+   *
+   * @param callback Function called with the initialization result.
+   * @returns An unsubscribe function. Call it to stop receiving notifications.
+   */
+  onInitializationStatusChange(
+    callback: (result: LDWaitForInitializationResult) => void,
+  ): () => void;
 }
 
 /**

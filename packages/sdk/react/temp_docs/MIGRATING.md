@@ -69,8 +69,7 @@ const LDProvider = await asyncWithLDProvider({ clientSideID: 'your-id' });
 root.render(<LDProvider><App /></LDProvider>);
 
 // After — provider renders immediately; gate your UI with useInitializationStatus
-const client = createClient('your-client-side-id', { kind: 'user', key: 'user-key' });
-const LDProvider = createLDReactProvider(client);
+const LDProvider = createLDReactProvider('your-client-side-id', { kind: 'user', key: 'user-key' });
 
 function App() {
   const { status, error } = useInitializationStatus();
@@ -122,20 +121,20 @@ value) without subscribing to every flag change.
 
 The old SDK provided Higher-Order Components (HOCs) to wrap your app.
 
-### New SDK: `createLDReactProvider`
+### New SDK: `createLDReactProvider` / `createLDReactProviderWithClient`
 
-The new SDK uses a factory function that returns a React component. There are no HOCs.
+The new SDK uses factory functions that return a React component. There are no HOCs.
+
+**Convenience factory (recommended):**
 
 ```tsx
 // Before
 import { withLDProvider } from 'launchdarkly-react-client-sdk';
-export default withLDProvider({ clientSideID: 'your-id' })(App);
+export default withLDProvider({ clientSideID: 'your-id', context: { kind: 'user', key: 'user-key' } })(App);
 
-// After
-import { createClient, createLDReactProvider } from '@launchdarkly/react-sdk';
-
-const client = createClient('your-client-side-id', { kind: 'user', key: 'user-key' });
-const LDProvider = createLDReactProvider(client);
+// After — convenience factory (creates the client internally, auto-starts by default)
+import { createLDReactProvider } from '@launchdarkly/react-sdk';
+const LDProvider = createLDReactProvider('your-client-side-id', { kind: 'user', key: 'user-key' });
 
 function Root() {
   return (
@@ -146,8 +145,34 @@ function Root() {
 }
 ```
 
-The provider automatically calls `client.start()` on mount and updates React state when
-initialization completes or when `client.identify()` is called.
+**Low-level API (when you need the client instance directly):**
+
+```tsx
+// If you need to hold a reference to the client before mounting:
+import { createClient, createLDReactProviderWithClient } from '@launchdarkly/react-sdk';
+
+const client = createClient('your-client-side-id', { kind: 'user', key: 'user-key' });
+client.start(); // you are responsible for calling start()
+const LDProvider = createLDReactProviderWithClient(client);
+```
+
+`createLDReactProvider` calls `client.start()` before the provider mounts and updates React
+state when initialization completes or when `client.identify()` is called.
+`createLDReactProviderWithClient` does NOT auto-start — the caller owns the client lifecycle.
+
+---
+
+## `deferInitialization`
+
+| | Old SDK (`launchdarkly-react-client-sdk` v3) | New SDK (`@launchdarkly/react-sdk`) |
+|---|---|---|
+| Option location | `withLDProvider({ deferInitialization })` | `createLDReactProvider(id, ctx, { deferInitialization })` |
+| Default | `false` (auto-initialize on mount) | `false` (auto-start before provider mounts) |
+| When `true` | Provider does not call `initialize()`; user calls `ldClient.identify(context)` to start | Factory does not call `start()`; user must call `client.start()` manually |
+| How to start manually | `ldClient.identify(context)` — identify doubled as init in the old SDK | `client.start()` — explicit start required; `identify()` switches context only after `start()` |
+
+`createLDReactProviderWithClient` (the low-level API) always behaves as if
+`deferInitialization: true` — it never calls `start()` automatically.
 
 ---
 
@@ -169,10 +194,12 @@ The new SDK supports multiple LaunchDarkly clients in the same React tree via Re
 Pass a custom context to hooks and providers:
 
 ```tsx
-import { initLDReactContext, createLDReactProvider, useFlags } from '@launchdarkly/react-sdk';
+import { initLDReactContext, createClient, createLDReactProviderWithClient, useFlags } from '@launchdarkly/react-sdk';
 
 const MyLDContext = initLDReactContext();
-const LDProvider = createLDReactProvider(client, MyLDContext);
+const client = createClient('your-client-side-id', { kind: 'user', key: 'user-key' });
+client.start();
+const LDProvider = createLDReactProviderWithClient(client, MyLDContext);
 
 function MyComponent() {
   const flags = useFlags(MyLDContext);
